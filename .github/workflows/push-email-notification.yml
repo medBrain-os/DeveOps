@@ -1,0 +1,44 @@
+name: Central push email notification
+
+on:
+  workflow_call:
+    inputs:
+      notification_from_email:
+        description: Verified sender address from the caller repository or organization variables
+        required: false
+        type: string
+        default: ""
+      org_notification_email:
+        description: Team mailing list from the caller repository or organization variables
+        required: false
+        type: string
+        default: ""
+    secrets:
+      resend_api_key:
+        required: false
+
+permissions: {}
+
+jobs:
+  notify:
+    if: ${{ github.event.deleted != true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the pushing repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Send centralized push notification
+        uses: medBrain-os/DeveOps/.github/actions/push-email-notifier@main
+        env:
+          RESEND_API_KEY: ${{ secrets.resend_api_key }}
+          NOTIFICATION_FROM_EMAIL: ${{ inputs.notification_from_email }}
+          ORG_NOTIFICATION_EMAIL: ${{ inputs.org_notification_email }}
+          PUSH_TIMESTAMP_UTC: ${{ github.run_started_at }}

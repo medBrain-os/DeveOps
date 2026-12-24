@@ -1,0 +1,8 @@
+name: Push email notifier
+description: Send a push summary through Resend using the centralized notification implementation.
+runs:
+  using: composite
+  steps:
+    - name: Build and send push notification
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/main.js"
